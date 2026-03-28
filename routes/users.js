@@ -4,6 +4,7 @@ let { validatedResult, CreateAnUserValidator, ModifyAnUserValidator } = require(
 let userModel = require("../schemas/users");
 let userController = require('../controllers/users')
 let { CheckLogin, CheckRole } = require('../utils/authHandler')
+let path = require('path')
 
 router.get("/", CheckLogin,CheckRole("ADMIN", "USER"), async function (req, res, next) {
     let users = await userModel
@@ -32,6 +33,26 @@ router.post("/", CreateAnUserValidator, validatedResult, async function (req, re
       req.body.username, req.body.password, req.body.email, req.body.role,
       req.body.fullName, req.body.avatarUrl, req.body.status, req.body.loginCount)
     res.send(newItem);
+  } catch (err) {
+    res.status(400).send({ message: err.message });
+  }
+});
+
+// Import users from Excel file
+router.post("/import", async function (req, res, next) {
+  try {
+    // Use the user.xlsx file in the root directory
+    const filePath = path.join(__dirname, '../user.xlsx');
+
+    const results = await userController.ImportUsersFromExcel(filePath);
+
+    res.send({
+      message: 'Import completed',
+      successCount: results.success.length,
+      failedCount: results.failed.length,
+      success: results.success,
+      failed: results.failed
+    });
   } catch (err) {
     res.status(400).send({ message: err.message });
   }
