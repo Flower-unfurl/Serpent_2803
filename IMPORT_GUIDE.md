@@ -111,13 +111,14 @@ The `user.xlsx` file should have the following structure:
 
 ## Tính năng / Features
 
-1. ✅ Đọc dữ liệu từ file Excel (user.xlsx)
+1. ✅ Đọc dữ liệu từ file Excel (user.xlsx) using ExcelJS (secure, no vulnerabilities)
 2. ✅ Tự động tạo role "user" nếu chưa tồn tại
 3. ✅ Generate mật khẩu ngẫu nhiên 16 ký tự (bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt)
 4. ✅ Hash mật khẩu trước khi lưu vào database (bcrypt)
 5. ✅ Gửi email cho người dùng với username và password
 6. ✅ Kiểm tra trùng lặp username/email
 7. ✅ Báo cáo chi tiết kết quả import (success/failed)
+8. ✅ No security vulnerabilities (using exceljs instead of xlsx)
 
 ## API Endpoints
 

@@ -1,6 +1,6 @@
 let userModel = require('../schemas/users')
 let roleModel = require('../schemas/roles')
-let XLSX = require('xlsx')
+let ExcelJS = require('exceljs')
 let { sendPasswordMail } = require('../utils/mailHandler')
 
 // Generate random 16-character password
@@ -60,11 +60,22 @@ module.exports = {
     },
     ImportUsersFromExcel: async function (filePath) {
         try {
-            // Read Excel file
-            const workbook = XLSX.readFile(filePath);
-            const sheetName = workbook.SheetNames[0];
-            const sheet = workbook.Sheets[sheetName];
-            const users = XLSX.utils.sheet_to_json(sheet);
+            // Read Excel file using ExcelJS
+            const workbook = new ExcelJS.Workbook();
+            await workbook.xlsx.readFile(filePath);
+
+            const worksheet = workbook.worksheets[0];
+            const users = [];
+
+            // Parse worksheet data (skip header row)
+            worksheet.eachRow((row, rowNumber) => {
+                if (rowNumber > 1) { // Skip header row
+                    users.push({
+                        username: row.getCell(1).value,
+                        email: row.getCell(2).value
+                    });
+                }
+            });
 
             // Get 'user' role
             let userRole = await roleModel.findOne({ name: 'user' });
